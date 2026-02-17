@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Создать этап{% endblock %}
+{% block page_title %}Создать этап производства{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div>
+                <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                    Название этапа *
+                </label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                <p class="mt-1 text-sm text-red-400">{{ form.name.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label for="{{ form.wage_per_unit.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                    Зарплата за единицу (₸) *
+                </label>
+                {{ form.wage_per_unit }}
+                {% if form.wage_per_unit.errors %}
+                <p class="mt-1 text-sm text-red-400">{{ form.wage_per_unit.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-1 text-sm text-gray-400">Сумма, которую получает рабочий за выполнение одной единицы на этом этапе</p>
+            </div>
+            
+            <div class="flex gap-4">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                    Создать этап
+                </button>
+                <a href="{% url 'manage_products' %}" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-colors border border-gray-700">
+                    Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

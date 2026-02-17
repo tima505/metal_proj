@@ -1,0 +1,96 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Создать выплату{% endblock %}
+{% block page_title %}Создать выплату рабочему{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div>
+                <label for="{{ form.worker.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                    Рабочий *
+                </label>
+                {{ form.worker }}
+                {% if form.worker.errors %}
+                <p class="mt-1 text-sm text-red-400">{{ form.worker.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label for="{{ form.amount.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                    Сумма (₸) *
+                </label>
+                {{ form.amount }}
+                <p id="worker-balance-info" class="mt-1 text-sm text-gray-400">
+                    Выберите рабочего, чтобы автоматически подставить сумму к выплате.
+                </p>
+                {% if form.amount.errors %}
+                <p class="mt-1 text-sm text-red-400">{{ form.amount.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="flex gap-4">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                    Создать выплату
+                </button>
+                <a href="{% url 'manager_dashboard' %}" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-colors border border-gray-700">
+                    Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const workerSelect = document.getElementById('id_worker');
+        const amountInput = document.getElementById('id_amount');
+        const info = document.getElementById('worker-balance-info');
+
+        if (!workerSelect || !amountInput || !info) {
+            return;
+        }
+
+        function loadWorkerBalance(workerId) {
+            if (!workerId) {
+                amountInput.value = '';
+                info.textContent = 'Выберите рабочего, чтобы автоматически подставить сумму к выплате.';
+                return;
+            }
+
+            fetch(`/api/worker/${workerId}/balance/`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        info.textContent = data.error;
+                        return;
+                    }
+
+                    const totalEarned = data.total_earned.toFixed(2);
+                    const totalPaid = data.total_paid.toFixed(2);
+                    const balance = data.balance.toFixed(2);
+
+                    amountInput.value = balance;
+                    info.textContent = `Всего заработано: ${totalEarned} ₸, уже выплачено: ${totalPaid} ₸, осталось выплатить: ${balance} ₸.`;
+                })
+                .catch(() => {
+                    info.textContent = 'Не удалось загрузить данные по выплатам. Попробуйте ещё раз.';
+                });
+        }
+
+        workerSelect.addEventListener('change', function () {
+            loadWorkerBalance(this.value);
+        });
+
+        // Если рабочий уже выбран (например, при возврате с ошибкой), подгрузим сразу
+        if (workerSelect.value) {
+            loadWorkerBalance(workerSelect.value);
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Управление товарами{% endblock %}
+{% block page_title %}Управление товарами{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h2 class="text-2xl font-bold text-white">Товары, категории и этапы</h2>
+        <div class="flex gap-3">
+            <a href="{% url 'create_product' %}" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition-colors text-sm">
+                + Товар
+            </a>
+            <a href="{% url 'create_category' %}" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-lg transition-colors border border-gray-700 text-sm">
+                + Категория
+            </a>
+            <a href="{% url 'create_stage' %}" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-lg transition-colors border border-gray-700 text-sm">
+                + Этап
+            </a>
+        </div>
+    </div>
+    
+    <!-- Товары -->
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <h3 class="text-xl font-bold text-white mb-4">Товары</h3>
+        {% if products %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-800 border-b border-gray-700">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-300">Название</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-300">Категория</th>
+                        <th class="px-4 py-3 text-right text-sm font-semibold text-gray-300">Себестоимость</th>
+                        <th class="px-4 py-3 text-right text-sm font-semibold text-gray-300">Розничная</th>
+                        <th class="px-4 py-3 text-right text-sm font-semibold text-gray-300">Оптовая</th>
+                        <th class="px-4 py-3 text-right text-sm font-semibold text-gray-300">Kaspi</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-300">Этапы</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800">
+                    {% for product in products %}
+                    <tr class="hover:bg-gray-800 transition-colors">
+                        <td class="px-4 py-3 text-sm text-white">{{ product.name }}</td>
+                        <td class="px-4 py-3 text-sm text-gray-300">{{ product.category.name }}</td>
+                        <td class="px-4 py-3 text-sm text-right text-gray-300">{{ product.material_cost|floatformat:0 }} ₸</td>
+                        <td class="px-4 py-3 text-sm text-right text-green-400">{{ product.retail_price|floatformat:0 }} ₸</td>
+                        <td class="px-4 py-3 text-sm text-right text-blue-400">{{ product.wholesale_price|floatformat:0 }} ₸</td>
+                        <td class="px-4 py-3 text-sm text-right text-purple-400">{{ product.kaspi_price|floatformat:0 }} ₸</td>
+                        <td class="px-4 py-3 text-sm text-gray-300">
+                            {% for stage in product.stages.all %}
+                            <span class="inline-block bg-gray-700 px-2 py-1 rounded text-xs mr-1 mb-1">
+                                {{ stage.name }}
+                            </span>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-gray-400 text-center py-8">Нет товаров</p>
+        {% endif %}
+    </div>
+    
+    <!-- Категории -->
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <h3 class="text-xl font-bold text-white mb-4">Категории</h3>
+        {% if categories %}
+        <div class="flex flex-wrap gap-2">
+            {% for category in categories %}
+            <span class="bg-gray-800 px-4 py-2 rounded-lg text-gray-300">{{ category.name }}</span>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-400 text-center py-8">Нет категорий</p>
+        {% endif %}
+    </div>
+    
+    <!-- Этапы -->
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <h3 class="text-xl font-bold text-white mb-4">Этапы производства</h3>
+        {% if stages %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for stage in stages %}
+            <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
+                <p class="text-white font-medium mb-1">{{ stage.name }}</p>
+                <p class="text-green-400 font-semibold">{{ stage.wage_per_unit|floatformat:0 }} ₸/шт</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-400 text-center py-8">Нет этапов</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

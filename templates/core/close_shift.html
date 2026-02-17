@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Закрыть смену{% endblock %}
+{% block page_title %}Закрыть смену{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <h3 class="text-xl font-bold text-white mb-6">Закрытие смены</h3>
+        
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div>
+                <label for="{{ form.date.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                    Дата смены *
+                </label>
+                {{ form.date }}
+                {% if form.date.errors %}
+                <p class="mt-1 text-sm text-red-400">{{ form.date.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label for="{{ form.other_expense.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                    Прочие расходы (₸)
+                </label>
+                {{ form.other_expense }}
+                {% if form.other_expense.errors %}
+                <p class="mt-1 text-sm text-red-400">{{ form.other_expense.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-1 text-sm text-gray-400">Введите сумму прочих расходов за день (если есть)</p>
+            </div>
+            
+            <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
+                <p class="text-sm text-gray-400 mb-2">При закрытии смены будет автоматически рассчитано:</p>
+                <ul class="list-disc list-inside text-sm text-gray-300 space-y-1">
+                    <li>Выручка от проданных товаров</li>
+                    <li>Количество завершённых заказов</li>
+                    <li>Выплаты рабочим</li>
+                    <li>Расходы на материалы</li>
+                    <li>Чистая прибыль</li>
+                    <li>Остаток в кассе</li>
+                </ul>
+            </div>
+            
+            <div class="flex gap-4">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                    Закрыть смену
+                </button>
+                <a href="{% url 'cash_history' %}" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-colors border border-gray-700">
+                    Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

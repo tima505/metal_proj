@@ -1,0 +1,96 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Создать товар{% endblock %}
+{% block page_title %}Создать товар{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div>
+                <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                    Название товара *
+                </label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                <p class="mt-1 text-sm text-red-400">{{ form.name.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label for="{{ form.category.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                    Категория *
+                </label>
+                {{ form.category }}
+                {% if form.category.errors %}
+                <p class="mt-1 text-sm text-red-400">{{ form.category.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="{{ form.material_cost.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                        Себестоимость материалов (₸) *
+                    </label>
+                    {{ form.material_cost }}
+                    {% if form.material_cost.errors %}
+                    <p class="mt-1 text-sm text-red-400">{{ form.material_cost.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.retail_price.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                        Розничная цена (₸) *
+                    </label>
+                    {{ form.retail_price }}
+                    {% if form.retail_price.errors %}
+                    <p class="mt-1 text-sm text-red-400">{{ form.retail_price.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.wholesale_price.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                        Оптовая цена (₸) *
+                    </label>
+                    {{ form.wholesale_price }}
+                    {% if form.wholesale_price.errors %}
+                    <p class="mt-1 text-sm text-red-400">{{ form.wholesale_price.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.kaspi_price.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                        Цена Kaspi (₸) *
+                    </label>
+                    {{ form.kaspi_price }}
+                    {% if form.kaspi_price.errors %}
+                    <p class="mt-1 text-sm text-red-400">{{ form.kaspi_price.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div>
+                <label for="{{ form.stages.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                    Этапы производства *
+                </label>
+                {{ form.stages }}
+                <p class="mt-1 text-sm text-gray-400">Отметьте галочками все этапы, которые входят в производство этого товара.</p>
+                {% if form.stages.errors %}
+                <p class="mt-1 text-sm text-red-400">{{ form.stages.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="flex gap-4">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                    Создать товар
+                </button>
+                <a href="{% url 'manage_products' %}" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-colors border border-gray-700">
+                    Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

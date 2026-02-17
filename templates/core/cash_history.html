@@ -1,0 +1,56 @@
+{% extends 'core/base.html' %}
+
+{% block title %}История кассы{% endblock %}
+{% block page_title %}История кассы{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h2 class="text-2xl font-bold text-white">Отчёты по кассе</h2>
+        <a href="{% url 'close_shift' %}" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+            Закрыть смену
+        </a>
+    </div>
+    
+    <div class="bg-gray-900 border border-gray-800 rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-800 border-b border-gray-700">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-300">Дата</th>
+                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-300">Завершено заказов</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-300">Выручка</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-300">Выплаты</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-300">Расходы на материалы</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-300">Прочие расходы</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-300">Чистая прибыль</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-300">Остаток в кассе</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800">
+                    {% for report in reports %}
+                    <tr class="hover:bg-gray-800 transition-colors">
+                        <td class="px-6 py-4 text-sm text-gray-300">{{ report.date|date:"d.m.Y" }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-300">{{ report.completed_orders_count }}</td>
+                        <td class="px-6 py-4 text-sm text-right text-green-400 font-semibold">{{ report.revenue|floatformat:0 }} ₸</td>
+                        <td class="px-6 py-4 text-sm text-right text-red-400">{{ report.payouts_total|floatformat:0 }} ₸</td>
+                        <td class="px-6 py-4 text-sm text-right text-yellow-400">{{ report.material_expense|floatformat:0 }} ₸</td>
+                        <td class="px-6 py-4 text-sm text-right text-yellow-400">{{ report.other_expense|floatformat:0 }} ₸</td>
+                        <td class="px-6 py-4 text-sm text-right font-semibold {% if report.net_profit >= 0 %}text-green-400{% else %}text-red-400{% endif %}">
+                            {{ report.net_profit|floatformat:0 }} ₸
+                        </td>
+                        <td class="px-6 py-4 text-sm text-right text-blue-400 font-semibold">{{ report.remaining_cash|floatformat:0 }} ₸</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="px-6 py-8 text-center text-gray-400">
+                            Нет отчётов
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

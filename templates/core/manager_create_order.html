@@ -1,0 +1,141 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Создать заказ{% endblock %}
+{% block page_title %}Создать новый заказ{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div>
+                <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                    Название заказа *
+                </label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                <p class="mt-1 text-sm text-red-400">{{ form.name.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label for="{{ form.product.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                    Товар *
+                </label>
+                {{ form.product }}
+                {% if form.product.errors %}
+                <p class="mt-1 text-sm text-red-400">{{ form.product.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="{{ form.quantity.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                        Количество *
+                    </label>
+                    {{ form.quantity }}
+                    {% if form.quantity.errors %}
+                    <p class="mt-1 text-sm text-red-400">{{ form.quantity.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.deadline.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                        Срок выполнения
+                    </label>
+                    {{ form.deadline }}
+                    {% if form.deadline.errors %}
+                    <p class="mt-1 text-sm text-red-400">{{ form.deadline.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Информация о товаре (будет заполняться через AJAX) -->
+            <div id="product-info" class="bg-gray-800 border border-gray-700 rounded-lg p-4 hidden">
+                <h4 class="text-lg font-semibold text-white mb-4">Информация о товаре</h4>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                    <div>
+                        <p class="text-sm text-gray-400">Себестоимость</p>
+                        <p class="text-white font-semibold" id="material-cost">-</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-400">Розничная</p>
+                        <p class="text-white font-semibold" id="retail-price">-</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-400">Оптовая</p>
+                        <p class="text-white font-semibold" id="wholesale-price">-</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-400">Kaspi</p>
+                        <p class="text-white font-semibold" id="kaspi-price">-</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <p class="text-sm text-gray-400 mb-2">Этапы производства:</p>
+                    <div id="stages-list" class="space-y-2">
+                        <!-- Этапы будут добавлены через JS -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex gap-4">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                    Создать заказ
+                </button>
+                <a href="{% url 'manager_dashboard' %}" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-colors border border-gray-700">
+                    Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const productSelect = document.getElementById('id_product');
+    const productInfo = document.getElementById('product-info');
+    
+    productSelect.addEventListener('change', function() {
+        const productId = this.value;
+        if (productId) {
+            fetch(`/api/product/${productId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('material-cost').textContent = data.material_cost.toFixed(2) + ' ₸';
+                    document.getElementById('retail-price').textContent = data.retail_price.toFixed(2) + ' ₸';
+                    document.getElementById('wholesale-price').textContent = data.wholesale_price.toFixed(2) + ' ₸';
+                    document.getElementById('kaspi-price').textContent = data.kaspi_price.toFixed(2) + ' ₸';
+                    
+                    const stagesList = document.getElementById('stages-list');
+                    stagesList.innerHTML = '';
+                    
+                    if (data.stages.length > 0) {
+                        data.stages.forEach(stage => {
+                            const stageDiv = document.createElement('div');
+                            stageDiv.className = 'bg-gray-700 rounded p-2 flex justify-between items-center';
+                            stageDiv.innerHTML = `
+                                <span class="text-gray-300">${stage.name}</span>
+                                <span class="text-green-400 font-semibold">${stage.wage_per_unit.toFixed(0)} ₸/шт</span>
+                            `;
+                            stagesList.appendChild(stageDiv);
+                        });
+                    } else {
+                        stagesList.innerHTML = '<p class="text-gray-400 text-sm">Нет этапов</p>';
+                    }
+                    
+                    productInfo.classList.remove('hidden');
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+        } else {
+            productInfo.classList.add('hidden');
+        }
+    });
+});
+</script>
+{% endblock %}

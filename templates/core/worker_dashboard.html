@@ -1,0 +1,145 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Дашборд рабочего{% endblock %}
+{% block page_title %}Мои заказы{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Заработок за сегодня -->
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-400 text-sm mb-1">Заработок за сегодня</p>
+                <p class="text-3xl font-bold text-green-400">{{ today_earnings|floatformat:0 }} ₸</p>
+            </div>
+            <div class="w-16 h-16 bg-green-900 rounded-lg flex items-center justify-center">
+                <svg class="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Мои заказы -->
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <h3 class="text-xl font-bold text-white mb-4">Мои заказы</h3>
+        
+        {% if worker_orders %}
+        <div class="space-y-4">
+            {% for order in worker_orders %}
+            <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
+                <div class="flex items-start justify-between mb-4">
+                    <div>
+                        <h4 class="text-lg font-semibold text-white">{{ order.name }}</h4>
+                        <p class="text-sm text-gray-400">{{ order.product.name }} × {{ order.quantity }} шт.</p>
+                        {% if order.deadline %}
+                        <p class="text-sm text-gray-400 mt-1">Срок: {{ order.deadline|date:"d.m.Y" }}</p>
+                        {% endif %}
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-medium
+                        {% if order.status == 'new' %}bg-blue-900 text-blue-300
+                        {% elif order.status == 'in_progress' %}bg-yellow-900 text-yellow-300
+                        {% else %}bg-green-900 text-green-300{% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+                
+                <!-- Прогресс-бар -->
+                <div class="mb-4">
+                    <div class="flex justify-between text-sm text-gray-400 mb-1">
+                        <span>Прогресс</span>
+                        <span>{{ order.get_progress_percentage }}%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2">
+                        <div class="bg-blue-600 h-2 rounded-full transition-all" ></div>
+                    </div>
+                </div>
+                
+                <!-- Этапы с кнопками -->
+                <div class="space-y-3">
+                    {% for order_stage in order.order_stages.all %}
+                    <div class="bg-gray-700 rounded-lg p-3 {% if not order_stage.can_start %}opacity-60{% endif %}">
+                        <div class="flex items-center justify-between mb-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <p class="text-white font-medium">{{ order_stage.stage.name }}</p>
+                                    <span class="text-xs text-gray-500">#{{ order_stage.sequence_number }}</span>
+                                </div>
+                                <p class="text-sm text-gray-400">
+                                    Выполнено: {{ order_stage.quantity_completed }} / {{ order.quantity }} шт.
+                                </p>
+                                <p class="text-sm text-green-400">
+                                    ЗП за штуку: {{ order_stage.stage.wage_per_unit }} ₸
+                                </p>
+                                {% if not order_stage.can_start %}
+                                <p class="text-sm text-red-400 mt-1">
+                                    ⚠ Сначала завершите предыдущие этапы!
+                                </p>
+                                {% endif %}
+                            </div>
+                            {% if order_stage.is_completed %}
+                            <span class="px-3 py-2 bg-green-900 text-green-300 rounded-lg text-sm font-medium">
+                                Завершено
+                            </span>
+                            {% elif order_stage.can_start %}
+                            <form method="post" action="{% url 'add_work' order_stage.id %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">
+                                    Сделал +1
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="px-3 py-2 bg-gray-600 text-gray-300 rounded-lg text-sm font-medium cursor-not-allowed">
+                                    Заблокировано
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-400 text-center py-8">У вас нет назначенных заказов</p>
+        {% endif %}
+    </div>
+    
+    <!-- Выплаты -->
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <h3 class="text-xl font-bold text-white mb-4">Выплаты</h3>
+        
+        {% if payouts %}
+        <div class="space-y-3">
+            {% for payout in payouts %}
+            <div class="bg-gray-800 border border-gray-700 rounded-lg p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-white font-medium">{{ payout.amount|floatformat:0 }} ₸</p>
+                    <p class="text-sm text-gray-400">
+                        {{ payout.created_at|date:"d.m.Y H:i" }}
+                        {% if payout.paid_at %}
+                        • Выплачено: {{ payout.paid_at|date:"d.m.Y H:i" }}
+                        {% endif %}
+                    </p>
+                </div>
+                {% if not payout.accepted %}
+                <form method="post" action="{% url 'accept_payout' payout.id %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">
+                        Принять
+                    </button>
+                </form>
+                {% else %}
+                <span class="px-3 py-2 bg-green-900 text-green-300 rounded-lg text-sm font-medium">
+                    Принято
+                </span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-400 text-center py-8">Нет выплат</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
